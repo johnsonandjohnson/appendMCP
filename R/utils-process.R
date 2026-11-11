@@ -378,6 +378,11 @@ expected_t_at_d <- function(d = 20, fail_rate, enroll_rate, interval = c(1e-3, 1
 get_weights <- function(graph, digits = 6, and_symbol = ", ") {
   G <- gMCPLite::matrix2graph(m = graph$g, weights = graph$w)
   form_rej_str <- function(x) {
+    # Sort clauses by rejected hypothesis numbers (H2 before H10), so the text
+    # does not depend on the row order of the weight table.
+    x <- x[order(vapply(
+      x, \(y) paste(sprintf("%05d", which(y == 0)), collapse = ""), character(1)
+    ))]
     sapply(
       x, function(y) `if`(
         all(y == 1), "Initial allocation",
