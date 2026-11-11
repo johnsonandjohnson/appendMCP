@@ -15,9 +15,6 @@ test_that("get_weights() scenario text is stable under row order", {
 })
 
 test_that("get_weights() works for one hypothesis", {
-  # TODO(migration Part 1, step 5): known bug, gMCPLite::generateWeights() fails
-  # for K = 1. Remove this skip when get_weights() special-cases K = 1.
-  skip("Known bug: one-hypothesis graph, fix planned in Part 1 step 5")
   w <- get_weights(list(g = matrix(0, 1, 1), w = 1))
   expect_equal(w$possible_weight, 1)
   expect_equal(w$index, 1)

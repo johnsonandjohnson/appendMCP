@@ -397,8 +397,9 @@ get_weights <- function(graph, digits = 6, and_symbol = ", ") {
   K <- length(graph$w)
   W <- as.matrix(graphicalMCP::graph_generate_weights(G))
   colnames(W) <- rep(paste0("H", seq_len(K)), 2)
-  tibble::tibble(Hint = apply(W[, 1:K], 1, c, simplify = FALSE),
-                 as.data.frame(W[, -(1:K)])) |>
+  # drop = FALSE keeps a matrix when K = 1 (one-hypothesis graph).
+  tibble::tibble(Hint = apply(W[, 1:K, drop = FALSE], 1, c, simplify = FALSE),
+                 as.data.frame(W[, -(1:K), drop = FALSE])) |>
     dplyr::mutate(mj = purrr::map_dbl(.data$Hint, sum)) |>
     tidyr::pivot_longer(-c("Hint", "mj"), names_to = "index", values_to = "possible_weight") |>
     dplyr::mutate(possible_weight = round(.data$possible_weight, digits)) |>
