@@ -76,7 +76,10 @@ plot_graph <- function(
     params <- default_params
   }
 
-  # Call hGraph with merged parameters
+  # Call hGraph with merged parameters.
+  # shortcut: this is appendMCP's only gMCPLite call (weights moved to
+  # graphicalMCP). Kept on purpose (migration Part 2). Copy hGraph() in or
+  # rebuild the plot only if gMCPLite leaves CRAN or changes the picture.
   do.call(gMCPLite::hGraph, params)
 }
 
