@@ -25,6 +25,7 @@ Imports:
     ggrepel,
     glue,
     gMCPLite,
+    graphicalMCP (>= 0.3.0),
     gsDesign (>= 3.11.0),
     gsDesign2,
     huxtable,

@@ -376,8 +376,16 @@ expected_t_at_d <- function(d = 20, fail_rate, enroll_rate, interval = c(1e-3, 1
 #' @return Data frame of weights and scenarios
 #' @export
 get_weights <- function(graph, digits = 6, and_symbol = ", ") {
-  G <- gMCPLite::matrix2graph(m = graph$g, weights = graph$w)
+  G <- graphicalMCP::graph_create(
+    hypotheses = stats::setNames(graph$w, paste0("H", seq_along(graph$w))),
+    transitions = graph$g
+  )
   form_rej_str <- function(x) {
+    # Sort clauses by rejected hypothesis numbers (H2 before H10), so the text
+    # does not depend on the row order of the weight table.
+    x <- x[order(vapply(
+      x, \(y) paste(sprintf("%05d", which(y == 0)), collapse = ""), character(1)
+    ))]
     sapply(
       x, function(y) `if`(
         all(y == 1), "Initial allocation",
@@ -386,10 +394,12 @@ get_weights <- function(graph, digits = 6, and_symbol = ", ") {
     ) |>
       paste(collapse = " or ")
   }
-  K <- length(gMCPLite::getNodes(G))
-  W <- gMCPLite::generateWeights(G)
-  tibble::tibble(Hint = apply(W[, 1:K], 1, c, simplify = FALSE),
-                 as.data.frame(W[, -(1:K)])) |>
+  K <- length(graph$w)
+  W <- as.matrix(graphicalMCP::graph_generate_weights(G))
+  colnames(W) <- rep(paste0("H", seq_len(K)), 2)
+  # drop = FALSE keeps a matrix when K = 1 (one-hypothesis graph).
+  tibble::tibble(Hint = apply(W[, 1:K, drop = FALSE], 1, c, simplify = FALSE),
+                 as.data.frame(W[, -(1:K), drop = FALSE])) |>
     dplyr::mutate(mj = purrr::map_dbl(.data$Hint, sum)) |>
     tidyr::pivot_longer(-c("Hint", "mj"), names_to = "index", values_to = "possible_weight") |>
     dplyr::mutate(possible_weight = round(.data$possible_weight, digits)) |>
