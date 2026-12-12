@@ -25,7 +25,7 @@ Imports:
     ggrepel,
     glue,
     gMCPLite,
-    gsDesign,
+    gsDesign (>= 3.11.0),
     gsDesign2,
     huxtable,
     magrittr,
