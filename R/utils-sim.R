@@ -341,8 +341,12 @@ calculate_z_bounds         <- function(
                  alpha)
   }
   l         <- rep(-20, k)
-  .C("gsbound1", PACKAGE = "gsDesign",
-     k, 0, timing, l, l, l, spend - c(0, spend[-k]), 1e-06, 18L, 0L, 0L)[[5]]
+  # Use the exported gsDesign::gsBound1() rather than calling gsDesign's
+  # internal C routine directly: gsDesign 4.0.0 changed that routine's
+  # arguments, which broke the direct .C() call.
+  gsDesign::gsBound1(theta = 0, I = timing, a = l,
+                     probhi = spend - c(0, spend[-k]),
+                     tol = 1e-06, r = 18)$b
 }
 
 #' Get p thresholds
